@@ -1,0 +1,116 @@
+hub.lua
+--[[
+    L1xuMenu v1.0
+    Game: An Infinite Road Trip
+    Klawisz: INSERT
+]]
+
+local Players = game:GetService("Players")
+local LP = Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+
+-- GUI CORE
+local Screen = Instance.new("ScreenGui", (gethui and gethui()) or game:GetService("CoreGui"))
+local Main = Instance.new("Frame", Screen)
+Main.Size = UDim2.new(0, 350, 0, 450)
+Main.Position = UDim2.new(0.5, -175, 0.5, -225)
+Main.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Main.Active = true
+Main.Draggable = true
+Instance.new("UICorner", Main)
+
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "🔥 L1xuMenu | Road Trip 🔫"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+Title.Font = Enum.Font.GothamBold
+
+local Scroll = Instance.new("ScrollingFrame", Main)
+Scroll.Position = UDim2.new(0, 10, 0, 50)
+Scroll.Size = UDim2.new(1, -20, 1, -60)
+Scroll.BackgroundTransparency = 1
+Scroll.CanvasSize = UDim2.new(0, 0, 1.5, 0)
+local List = Instance.new("UIListLayout", Scroll)
+List.Padding = UDim.new(0, 8)
+
+-- FUNKCJA TWORZENIA PRZYCISKÓW
+local function AddBtn(text, callback)
+    local b = Instance.new("TextButton", Scroll)
+    b.Size = UDim2.new(1, 0, 0, 35)
+    b.Text = text
+    b.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    b.TextColor3 = Color3.new(1, 1, 1)
+    b.Font = Enum.Font.Gotham
+    Instance.new("UICorner", b)
+    b.MouseButton1Click:Connect(callback)
+end
+
+-- 1. Give All Drinks
+AddBtn("Give All Drinks", function()
+    for _, v in pairs(game:GetService("ReplicatedStorage"):GetChildren()) do
+        if v:IsA("Tool") and (v.Name:find("Drink") or v.Name:find("Soda") or v.Name:find("Water")) then
+            v:Clone().Parent = LP.Backpack
+        end
+    end
+end)
+
+-- 2. Give AK-47
+AddBtn("Give AK-47", function()
+    local ak = game:GetService("ReplicatedStorage"):FindFirstChild("AK-47") or game:GetService("ReplicatedStorage"):FindFirstChild("AK47")
+    if ak then
+        ak:Clone().Parent = LP.Backpack
+    else
+        print("AK-47 nie znalezione w ReplicatedStorage")
+    end
+end)
+
+-- 3. Teleport To Player (Wymaga wpisania nicku w konsoli lub modyfikacji)
+AddBtn("Teleport To Player (Check Console)", function()
+    print("Wpisz nick gracza w skrypcie lub użyj komendy.")
+    -- Przykładowy teleport do pierwszego innego gracza dla testu:
+    for _, v in pairs(Players:GetPlayers()) do
+        if v ~= LP and v.Character then
+            LP.Character.HumanoidRootPart.CFrame = v.Character.HumanoidRootPart.CFrame
+            break
+        end
+    end
+end)
+
+-- 4. Walkspeed (Max 100)
+AddBtn("Set Walkspeed (100)", function()
+    LP.Character.Humanoid.WalkSpeed = 100
+end)
+
+-- 5. High Jump
+AddBtn("High Jump", function()
+    LP.Character.Humanoid.JumpPower = 150
+end)
+
+-- 6. Kill All People
+AddBtn("Kill All People", function()
+    for _, v in pairs(Players:GetPlayers()) do
+        if v ~= LP and v.Character and v.Character:FindFirstChild("Humanoid") then
+            -- Ta funkcja zależy od tego czy gra ma włączone PvP
+            v.Character.Humanoid.Health = 0
+        end
+    end
+end)
+
+-- 7. Teleport All To Me
+AddBtn("Teleport All To Me", function()
+    for _, v in pairs(Players:GetPlayers()) do
+        if v ~= LP and v.Character and v.Character:FindFirstChild("HumanoidRootPart") then
+            v.Character.HumanoidRootPart.CFrame = LP.Character.HumanoidRootPart.CFrame
+        end
+    end
+end)
+
+-- TOGGLE MENU
+UIS.InputBegan:Connect(function(i, g)
+    if not g and i.KeyCode == Enum.KeyCode.Insert then
+        Main.Visible = not Main.Visible
+    end
+end)
+
+print("L1xuMenu Loaded! Press INSERT.")
